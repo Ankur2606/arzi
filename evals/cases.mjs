@@ -1,0 +1,21 @@
+// Evaluation cases: how a real person describes their problem, in Hinglish or English.
+export const CASES = [
+  { id: "elec-1", authority: "electricity-bill", lang: "hi", text: "Mera bijli ka bill galat aaya hai. Pichle mahine 800 rupaye tha, is mahine 4200 rupaye ka bill aa gaya. Consumer number 4521987650 hai. Main Bhopal me rehta hoon, naam Sunita Bai." },
+  { id: "elec-2", authority: "electricity-bill", lang: "en", text: "My electricity bill for July is 6,300 rupees but my meter reading shows 210 units. Account number 778812345. I am Ramesh Patil from Nagpur." },
+  { id: "elec-3", authority: "electricity-bill", lang: "hi", text: "Bijli vibhag ne meter change kar diya bina bataye aur 2500 rupaye ka extra charge laga diya. Consumer no 9911223344, bill August ka hai. Naam Kamla Devi, rehne wali Vidisha." },
+  { id: "police-1", authority: "police-complaint", lang: "hi", text: "Thane me mera mobile chori ka complaint likhne se mana kar diya. 15 November ko Hanuman Chowk par phone chhina gaya, 18000 rupaye ka tha. Thana TT Nagar, Bhopal. Mera naam Arif Khan hai." },
+  { id: "police-2", authority: "police-complaint", lang: "en", text: "The police station refused to register my complaint about a threat from my neighbour on 2 December at Nehru Nagar. My scooter was damaged, worth 9000 rupees. I am Deepa Nair from Kochi." },
+  { id: "police-3", authority: "police-complaint", lang: "hi", text: "Chori ki FIR nahi likhi ja rahi. 8 December ko raat ko dukan ka taala toota, 45000 rupaye ka maal gaya. Thana Kotwali, Gwalior. Naam Mohan Lal." },
+  { id: "consumer-1", authority: "consumer-complaint", lang: "hi", text: "Maine 12 October ko 15999 rupaye ka washing machine kharida, invoice 8891 hai, Sharma Electronics se. Teen baar complaint ki par machine kharab hai, paisa wapas nahi kar rahe. Main Pooja Sharma hoon, Jaipur." },
+  { id: "consumer-2", authority: "consumer-complaint", lang: "en", text: "I bought a laptop for 54,000 rupees from Digital World on 20 September, invoice DW-4421. The screen failed in a month and they are refusing replacement. I am Karthik Rao, Chennai." },
+  { id: "consumer-3", authority: "consumer-complaint", lang: "hi", text: "Online order me galat saman aaya, 2340 rupaye ka tha, order 5 December ka. Company refund nahi de rahi. Naam Neha Verma, Lucknow." },
+  { id: "rti-1", authority: "rti", lang: "hi", text: "Mujhe Nagar Nigam se January se June tak sadak banane ke kharch ki jankari chahiye. Main Suresh Yadav hoon, Indore." },
+  { id: "rti-2", authority: "rti", lang: "en", text: "I want copies of the muster roll and wage payments of the Panchayat for 2025-26 from the Block Development Office. I am Anil Kumar, Sitapur." },
+  { id: "rti-3", authority: "rti", lang: "hi", text: "School me teacher ki hajri aur mid day meal ke bill ki jankari chahiye 1 April se 30 September tak. Naam Rekha Singh, Rewa." },
+  { id: "salary-1", authority: "salary-unpaid", lang: "hi", text: "Company ne teen mahine ka salary nahi diya. Sharma Traders me accountant tha, 15000 rupaye mahina, January se March tak 45000 baaki hai. Naam Rohit Kumar, Indore." },
+  { id: "salary-2", authority: "salary-unpaid", lang: "en", text: "My employer has not paid my salary for October and November, 22,000 per month, total 44,000. I worked as a supervisor at Sunrise Packaging. I am Farhan Ali from Surat." },
+  { id: "salary-3", authority: "salary-unpaid", lang: "hi", text: "Dukan band karke bhag gaya malik, do mahine ki tankha 18000 rupaye baaki hai. Naam Geeta Bai, Ujjain." },
+  { id: "upi-1", authority: "upi-bank-fraud", lang: "hi", text: "Mere account se 4999 rupaye kat gaye jo maine nahi kiye. SBI ka account hai, 3 December ko hua, UTR 445566778899. Mera naam Asha Devi hai, Gwalior se hoon." },
+  { id: "upi-2", authority: "upi-bank-fraud", lang: "en", text: "An unauthorised UPI transfer of 12,000 rupees left my HDFC account on 28 November, reference 556677889900. I am Vikram Shah, Ahmedabad." },
+  { id: "upi-3", authority: "upi-bank-fraud", lang: "hi", text: "ATM se paisa nikala par account se do baar 10000 kat gaya. Bank wah wapas nahi kar raha. Account 3344556677, 10 December. Naam Salma Begum, Bhopal." },
+];
