@@ -248,15 +248,15 @@ function Desk() {
               </div>
               <div className="paperdate">{formatDate(letter.date)}</div>
               <div className="to">
-                <span>सेवा में,</span>
+                <span>{letter.lang === "en" ? "To," : "सेवा में,"}</span>
                 <b>{letter.addressee}</b>
               </div>
-              <p className="subject"><b>विषय:</b> {letter.subject}</p>
-              <p className="salute">महोदय / Madam,</p>
+              <p className="subject"><b>{letter.lang === "en" ? "Subject:" : "विषय:"}</b> {letter.subject}</p>
+              <p className="salute">{letter.lang === "en" ? "Dear Sir / Madam," : "महोदय / महोदया,"}</p>
               {letter.paragraphs.map((p, i) => <p key={i} className="body">{p}</p>)}
               {letter.enclosures.length > 0 && (
                 <div className="encl">
-                  <b>संलग्नक / Enclosures:</b>
+                  <b>{letter.lang === "en" ? "Enclosures:" : "संलग्नक:"}</b>
                   <ol>{letter.enclosures.map((e) => <li key={e}>{e}</li>)}</ol>
                 </div>
               )}
@@ -303,7 +303,13 @@ function Desk() {
       )}
 
       {stage === "ready" && !letter && error && (
-        <main className="drafting"><p className="error">{error}</p><button className="primary" onClick={() => setStage("landing")}>Start again</button></main>
+        <main className="drafting">
+          <p className="error">The draft did not come back cleanly. Your facts are still here.</p>
+          <div className="row">
+            <button className="primary" onClick={() => draft(authorityId, facts, lang)}>Try again</button>
+            <button className="ghost" onClick={() => { setStage("landing"); setUtterance(""); setFacts({}); setError(""); }}>Start over</button>
+          </div>
+        </main>
       )}
     </div>
   );
