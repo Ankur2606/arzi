@@ -3,7 +3,7 @@ const KEY = () => process.env.GEMINI_API_KEY || "";
 const MODEL = () => process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const FALLBACK = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
 
-export async function generate({ prompt, system, schema, temperature = 0.2, maxOutputTokens = 2048 }) {
+export async function generate({ prompt, system, schema, temperature = 0.2, maxOutputTokens = 3072 }) {
   const key = KEY();
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   const models = [MODEL(), ...FALLBACK.filter((m) => m !== MODEL())];
@@ -44,8 +44,16 @@ export async function generate({ prompt, system, schema, temperature = 0.2, maxO
 }
 
 export async function generateJSON(opts) {
-  const { text, model } = await generate(opts);
-  return { data: parseJSONLoose(text), model, raw: text };
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { text, model } = await generate({ ...opts, temperature: attempt === 0 ? opts.temperature : 0 });
+    try {
+      return { data: parseJSONLoose(text), model, raw: text };
+    } catch (err) {
+      lastErr = err; // a truncated or malformed JSON body: ask again before failing the request
+    }
+  }
+  throw lastErr || new Error("Could not parse JSON from model output");
 }
 
 export function parseJSONLoose(text) {
