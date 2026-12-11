@@ -4,7 +4,7 @@
 
 Arzi turns a spoken problem into a formal Indian government application: the right office, the right section of the law, the right language, and a proof that every number in the letter came from the person who spoke it.
 
-Live: https://arzi-clerk.netlify.app · Measured: https://arzi-clerk.netlify.app/#/evals
+Live: https://arzi-clerk.netlify.app · Measured: https://arzi-clerk.netlify.app/#/evals · Demo video (78s): https://arzi-clerk.netlify.app/demo.mp4
 
 ---
 
