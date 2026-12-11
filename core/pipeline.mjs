@@ -164,12 +164,19 @@ ${feedback ? `\nThe previous draft failed these checks. Fix them:\n${feedback}` 
 
 Write the subject line, exactly 2 to 4 body paragraphs (merge related points instead of adding paragraphs), the enclosure list, and the sign-off. The body must say what happened, the facts with their exact values, the legal provision, and a specific request for action with a time limit. Enclosures come from the knowledge base documents that the applicant actually has.
 
+Do not repeat the addressee inside the body: the letter already prints the office above the subject line.
+Do not put the date inside the sign-off.
 Every word of the letter must be in the requested language. Only names, numbers and reference codes may stay in Latin script. Never paste the applicant's raw words from another language into the letter.`;
 
   const { data, model } = await generateJSON({ prompt, system: SYSTEM, schema: LETTER_SCHEMA, temperature: 0.25 });
+  const drop = /^(सेवा में|सेवा,\s*$|To,|To the)/i;
   const letter = {
     subject: String(data.subject || "").trim(),
-    paragraphs: (data.paragraphs || []).map((p) => String(p).trim()).filter(Boolean),
+    paragraphs: (data.paragraphs || [])
+      .map((p) => String(p).trim())
+      .filter((p) => p && !drop.test(p))
+      .map((p) => p.replace(/^दिनांक\s*[:\-]?\s*[\d/.\-]+\s*$/,'').trim())
+      .filter(Boolean),
     enclosures: (data.enclosures || []).map((p) => String(p).trim()).filter(Boolean),
     signoff: String(data.signoff || (lang === "hi" ? "भवदीय," : "Yours faithfully,")).trim(),
     date: facts.complaint_date || todayISO(),
