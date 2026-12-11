@@ -1,0 +1,89 @@
+{
+  "note": "Same 18 real-world cases, same model (gemini-2.5-flash), same facts. \"Plain prompt\" is one prompt that asks for the letter. Arzi is the pipeline: office and provision from the knowledge base, script normalisation, then a draft that is checked and redrafted until every check passes.",
+  "cases": 18,
+  "ran": 18,
+  "authorities": 6,
+  "classify": 100,
+  "latency": "0",
+  "attempts": 2,
+  "rows": [
+    {
+      "id": "subject",
+      "label": "Subject line",
+      "base": 0,
+      "arzi": 1
+    },
+    {
+      "id": "addressee",
+      "label": "Names the office",
+      "base": 1,
+      "arzi": 1
+    },
+    {
+      "id": "date",
+      "label": "Carries a date",
+      "base": 1,
+      "arzi": 1
+    },
+    {
+      "id": "body",
+      "label": "2 to 4 paragraphs",
+      "base": 0,
+      "arzi": 1
+    },
+    {
+      "id": "request",
+      "label": "Asks for an action",
+      "base": 1,
+      "arzi": 1
+    },
+    {
+      "id": "enclosures",
+      "label": "Lists enclosures",
+      "base": 0,
+      "arzi": 1
+    },
+    {
+      "id": "signoff",
+      "label": "Sign-off",
+      "base": 0,
+      "arzi": 1
+    },
+    {
+      "id": "placeholders",
+      "label": "No placeholders",
+      "base": 0.2222222222222222,
+      "arzi": 1
+    },
+    {
+      "id": "citation",
+      "label": "Cites the legal provision",
+      "base": 0.2222222222222222,
+      "arzi": 1
+    },
+    {
+      "id": "length",
+      "label": "80 to 450 words",
+      "base": 0.8888888888888888,
+      "arzi": 1
+    },
+    {
+      "id": "script",
+      "label": "Right language and script",
+      "base": 1,
+      "arzi": 1
+    },
+    {
+      "id": "no-invention",
+      "label": "No invented numbers",
+      "base": 0.5555555555555556,
+      "arzi": 0.8333333333333334
+    },
+    {
+      "id": "facts-used",
+      "label": "Uses the facts given",
+      "base": 0.4444444444444444,
+      "arzi": 0.8888888888888888
+    }
+  ]
+}
