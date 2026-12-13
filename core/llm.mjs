@@ -1,12 +1,14 @@
 // Thin Gemini REST client. No SDK, works on any Node 18+ runtime.
 const KEY = () => process.env.GEMINI_API_KEY || "";
 const MODEL = () => process.env.GEMINI_MODEL || "gemini-2.5-flash";
-const FALLBACK = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
+const FALLBACK = ["gemini-2.5-flash-lite", "gemini-3-flash-preview"];
+const TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS || 9000);
 
-export async function generate({ prompt, system, schema, temperature = 0.2, maxOutputTokens = 3072 }) {
+export async function generate({ prompt, system, schema, temperature = 0.2, maxOutputTokens = 3072, model: preferred = null }) {
   const key = KEY();
   if (!key) throw new Error("GEMINI_API_KEY is not set");
-  const models = [MODEL(), ...FALLBACK.filter((m) => m !== MODEL())];
+  const first = preferred || MODEL();
+  const models = [first, ...[MODEL(), ...FALLBACK].filter((m) => m !== first)];
   let lastErr;
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -22,7 +24,7 @@ export async function generate({ prompt, system, schema, temperature = 0.2, maxO
         };
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-          { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
+          { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS) }
         );
         if (!res.ok) {
           const text = await res.text();
@@ -36,7 +38,8 @@ export async function generate({ prompt, system, schema, temperature = 0.2, maxO
       } catch (err) {
         lastErr = err;
         if (String(err.message).includes("API key")) throw err;
-        await sleep(600 * (attempt + 1));
+        // a timeout or a network failure moves on to the next model rather than hanging the request
+        await sleep(400 * (attempt + 1));
       }
     }
   }
