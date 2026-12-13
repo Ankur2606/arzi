@@ -66,7 +66,7 @@ Grievance-type classification: 18/18. Median draft: see `/#/evals` for the curre
 - `core/pipeline.mjs` — classify → extract (with quotes) → normalise to the letter's script (digits may not change) → draft → verify → redraft.
 - `core/verify.mjs` — the 14 checks, including a digit-level check that every number in the letter exists in the fact sheet.
 - `core/kb.mjs` + `data/authorities.json` — the knowledge base, one entry per grievance type, each with its legal source.
-- `netlify/functions/api.mjs` — one serverless function, four routes.
+- `netlify/functions/api.mjs` — one serverless function, six routes: `authorities`, `classify`, `normalize`, `draft-once`, `draft`, `audit`.
 - `src/App.tsx` + `src/styles.css` — the desk: what you said, the facts with their quotes, the letter, the proof.
 - `evals/` — the harness behind the numbers above.
 
@@ -85,3 +85,7 @@ node evals/run.mjs               # the eval harness
 ## Why this exists
 
 Built solo for HackOdisha 6.0 by Bhavya Pratap Singh Tomar. The idea came from watching what actually happens at a government office counter: the person knows exactly what happened, and still has to pay someone else to say it in the right words.
+
+## Credits
+
+The two photographs on the landing page are CC0 (public domain) from StockSnap, found through the Openverse index. Full source and licence detail is in [IMAGE-CREDITS.md](IMAGE-CREDITS.md). No scraped images, no brand logos, nothing generated.
