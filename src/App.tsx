@@ -55,6 +55,35 @@ function Desk() {
     fetch("/api/authorities").then((r) => r.json()).then((d) => setAuthorities(d.authorities || [])).catch(() => {});
   }, []);
 
+  // Landing sections fade in once, when they first come into view. Cheap: one
+  // observer, transform and opacity only, and off entirely under reduced motion.
+  const [revealReady, setRevealReady] = useState(false);
+  useEffect(() => {
+    if (stage !== "landing") return;
+    const els = Array.from(document.querySelectorAll(".landing .reveal"));
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!("IntersectionObserver" in window) || calm) {
+      els.forEach((el) => el.classList.add("in"));
+      setRevealReady(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    const t = window.setTimeout(() => { els.forEach((el) => el.classList.add("in")); }, 1800);
+    setRevealReady(true);
+    return () => { io.disconnect(); window.clearTimeout(t); };
+  }, [stage]);
+
   const authority = useMemo(() => authorities.find((a) => a.id === authorityId), [authorities, authorityId]);
 
   async function start(text: string) {
@@ -161,47 +190,165 @@ function Desk() {
       </header>
 
       {stage === "landing" && (
-        <main className="landing">
-          <h1>
-            Speak your problem.
-            <br />
-            Walk out with the <em>right</em> application.
-          </h1>
-          <p className="sub">
-            Half of India pays a typist outside a government office to write what they are already saying out loud.
-            Arzi hears you in Hindi or English, finds the office and the law that applies, and drafts the letter.
-            Every number in it comes from your mouth, and it can prove that.
-          </p>
+        <main className={`landing ${revealReady ? "reveal-ready" : ""}`}>
+          <section className="hero">
+            <div className="hero-copy">
+              <p className="kicker">the typist, without the queue</p>
+              <h1>
+                Speak your problem.
+                <br />
+                Walk out with the <em>right</em> application.
+              </h1>
+              <p className="sub">
+                Half of India pays a typist outside a government office to write what they are already saying out loud.
+                Arzi hears you in Hindi or English, finds the office and the law that applies, and drafts the letter.
+                Every number in it comes from your mouth, and it can prove that.
+              </p>
 
-          <div className={`composer ${listening ? "listening" : ""}`}>
-            <textarea
-              value={utterance}
-              onChange={(e) => setUtterance(e.target.value)}
-              placeholder="बोलिए या लिखिए…  e.g. mera bijli ka bill galat aaya hai, 4200 rupaye"
-              rows={3}
-            />
-            <div className="composerbar">
-              <button className={`mic ${listening ? "on" : ""}`} onClick={toggleMic} title="Speak">
-                {listening ? "■" : "🎙"}
-              </button>
-              <button className="primary" onClick={() => start("")} disabled={!utterance.trim()}>
-                Draft it →
-              </button>
+              <div className={`composer ${listening ? "listening" : ""}`}>
+                <textarea
+                  value={utterance}
+                  onChange={(e) => setUtterance(e.target.value)}
+                  placeholder="बोलिए या लिखिए…  e.g. mera bijli ka bill galat aaya hai, 4200 rupaye"
+                  rows={3}
+                />
+                <div className="composerbar">
+                  <button className={`mic ${listening ? "on" : ""}`} onClick={toggleMic} title="Speak">
+                    {listening ? "■" : "🎙"}
+                  </button>
+                  <button className="primary" onClick={() => start("")} disabled={!utterance.trim()}>
+                    Draft it →
+                  </button>
+                </div>
+              </div>
+              {error && <p className="error">{error}</p>}
+              <div className="samples">
+                <span>Try:</span>
+                {SAMPLES.map((s) => (
+                  <button key={s.label} className="chip" onClick={() => { setUtterance(s.text); start(s.text); }}>{s.label}</button>
+                ))}
+              </div>
             </div>
-          </div>
-          {error && <p className="error">{error}</p>}
-          <div className="samples">
-            <span>Try:</span>
-            {SAMPLES.map((s) => (
-              <button key={s.label} className="chip" onClick={() => { setUtterance(s.text); start(s.text); }}>{s.label}</button>
-            ))}
-          </div>
 
-          <section className="how">
-            <div><b>1.</b> You speak. Nothing is invented.</div>
-            <div><b>2.</b> It asks only the questions that office needs.</div>
-            <div><b>3.</b> You get a printable letter, with the section of the law on it.</div>
+            <figure className="hero-shot reveal">
+              <img src="/img/papers.jpg" alt="A person holding a phone beside a handwritten page on a desk" loading="lazy" />
+              <figcaption>A complaint usually starts on a page like this. The facts are already there. The form is not.</figcaption>
+            </figure>
           </section>
+
+          <section className="story">
+            <figure className="story-shot reveal">
+              <img src="/img/typewriter.jpg" alt="A typewriter on a table with a mug and crumpled paper" loading="lazy" />
+              <figcaption>The table outside the office. The machine is not the hard part. The form, the section and the addressee are.</figcaption>
+            </figure>
+            <div className="story-copy reveal">
+              <h2>The table outside the office</h2>
+              <p>
+                In Bhopal, Sunita Bai got a bill for 4,200 rupees where the month before it was 800. She knows her consumer
+                number. She knows the month. She can say the whole thing out loud in Hindi in ten seconds.
+              </p>
+              <p>
+                What she cannot do is put it in the shape the electricity board accepts: the right office in the address,
+                the subject line, the enclosures, and the section of the Electricity Act that gives her the right to be heard.
+              </p>
+              <p>
+                So she pays a typist at a table outside the office. The typist has a machine, a stamp pad and a rate card.
+                If the letter is wrong, she loses a day, pays again, and comes back.
+              </p>
+              <p className="story-punch">
+                Arzi does that job. It asks the questions the office will ask, keeps every number tied to the sentence she
+                said it in, and prints a letter she can sign.
+              </p>
+            </div>
+          </section>
+
+          <section className="pipeline reveal">
+            <h2>What happens when you press draft</h2>
+            <p className="lede">
+              Five steps. Each one is its own call with a nine second limit, one retry and a fallback model, so a slow step
+              cannot take the whole letter down with it.
+            </p>
+            <ol className="flow">
+              {[
+                { n: "1", h: "Read the complaint", p: "Sorted into one of six types: an inflated electricity bill, unpaid wages, a bank debit you did not make, a defective product, an information request, or a police station refusing to file." },
+                { n: "2", h: "Find the office", p: "The district picks the office that actually handles it. Bhopal goes to MPMKVVCL, Noida to PVVNL, Patna to SBPDCL, Kolkata to CESC, Mumbai to BEST. Five states are covered, each with its source." },
+                { n: "3", h: "Ask what is missing", p: "Only the fields that office needs, one question at a time, in your language. Nothing is guessed to fill a gap." },
+                { n: "4", h: "Draft the letter", p: "Your words are normalised into one script, then written into a letter with the addressee, the subject and the enclosures that office expects." },
+                { n: "5", h: "Prove it", p: "Fourteen checks run in plain code against what you actually said. A number with no sentence behind it fails, and the draft is rewritten with the failures named." },
+              ].map((s) => (
+                <li key={s.n}>
+                  <span className="n">{s.n}</span>
+                  <h3>{s.h}</h3>
+                  <p>{s.p}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="arch reveal">
+            <h2>What runs, and what does not</h2>
+            <p className="lede">
+              One page, one function, one model, and a verifier that is not a model. No database, no account, nothing kept
+              after you close the tab.
+            </p>
+            <div className="diagram">
+              <div className="row">
+                <div className="node">
+                  <b>The page</b>
+                  <span>React, one screen per stage. Speech or typing. Holds the facts and the sentence each one came from.</span>
+                </div>
+                <span className="arrow" aria-hidden="true">→</span>
+                <div className="node">
+                  <b>The function</b>
+                  <span>Netlify, six routes: authorities, classify, normalize, draft once, draft, audit. The model key stays on the server.</span>
+                </div>
+                <span className="arrow" aria-hidden="true">→</span>
+                <div className="node">
+                  <b>The model</b>
+                  <span>Gemini 2.5 Flash over REST, nine second timeout, one retry, fallback to 2.5 Flash Lite or 3 Flash Preview.</span>
+                </div>
+              </div>
+              <div className="gate">
+                <b>verify.mjs, in the function</b>
+                <span>Fourteen checks in plain code. An invented number, the wrong office, a missing provision or a placeholder all fail here, and the draft goes back with the failures listed.</span>
+              </div>
+              <div className="kb">
+                <div><b>authorities.json</b><span>Six grievance types, each with the Act, the section and the office that receives it.</span></div>
+                <div><b>discoms.json</b><span>Five states, district to utility, with the public source for each row.</span></div>
+                <div><b>timeline.mjs</b><span>Day 0, day 30 and day 45, computed from the statutory clock, with the provision behind each step.</span></div>
+                <div><b>Nothing else</b><span>No database, no login. The letter lives in this browser tab and in the PDF you print.</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section className="measured reveal">
+            <h2>Measured, not claimed</h2>
+            <div className="stats">
+              <div><b>18</b><span>real cases, run twice</span></div>
+              <div><b>49%</b><span>checks passed by one plain prompt</span></div>
+              <div><b>98%</b><span>checks passed by the pipeline</span></div>
+              <div><b>29</b><span>offline tests, all passing</span></div>
+            </div>
+            <p className="measurenote">
+              Same cases, same model, same facts. Thirteen criteria scored in code. The two the pipeline does not fully
+              clear, invented numbers at 83% and using the facts given at 89%, are the two that matter most, and they are
+              printed on the measurement page rather than left out. From an empty browser the whole flow took 27.7 seconds
+              and 30.8 seconds in the two runs that were timed.
+            </p>
+            <a className="ghost" href="#/evals">See every row of the measurement</a>
+          </section>
+
+          <footer className="foot reveal">
+            <div className="links">
+              <a className="ghost" href="https://github.com/Ankur2606/arzi" target="_blank" rel="noreferrer">Source</a>
+              <a className="ghost" href="#/evals">Measured</a>
+              <a className="ghost" href="/demo.mp4" target="_blank" rel="noreferrer">Demo video</a>
+            </div>
+            <div className="credits">
+              Photographs are CC0, from StockSnap through the Openverse index. Credits are in IMAGE-CREDITS.md in the repo.
+              Built by Bhavya Pratap Singh Tomar for HackOdisha 6.0.
+            </div>
+          </footer>
         </main>
       )}
 
