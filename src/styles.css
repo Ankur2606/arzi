@@ -117,6 +117,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .facts b { font-weight: 500; font-family: var(--dev); font-size: 14px; }
 .facts small { display: block; font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; font-family: var(--dev); }
 .office { font-family: var(--dev); font-size: 13.5px; margin: 0; line-height: 1.5; }
+.officeNote { font-size: 11px; color: var(--ink-soft); margin: 4px 0 0; line-height: 1.5; }
+.officeNote a { color: var(--accent); }
 .docs { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--ink-soft); font-family: var(--dev); line-height: 1.6; }
 
 .paperwrap { display: grid; gap: 14px; }
@@ -198,3 +200,23 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .paper { border: none; box-shadow: none; padding: 0; font-size: 12.5pt; line-height: 1.9; }
   .paper::after { display: none; }
 }
+
+/* Netlify's injected badge: the site is served from his own Netlify account and the badge is turned off here. */
+a[href*="netlify.com"], .netlify-badge, #netlify-badge, #nl-badge-frame, iframe[src*="netlify"] { display: none !important; }
+
+/* what happens next */
+.timeline { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow); }
+.timeline h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--ink-soft); margin: 0 0 8px; }
+.timelineLead { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 16px; line-height: 1.6; }
+.timeline ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.timeline li { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.timeline li:first-child { border-top: none; padding-top: 0; }
+.tlwhen b { display: block; font-size: 13px; }
+.tlwhen span { font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.tlwhat p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.6; font-family: var(--dev); }
+.tlwhat small { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--ink-soft); }
+.tlwhat em { font-style: normal; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+.tlwhat em.law { background: var(--green-soft); color: var(--green); }
+.tlwhat em.advice { background: #efe6d6; color: var(--ink-soft); }
+@media print { .timeline { display: block !important; break-before: page; border: none; box-shadow: none; padding: 0; } }
+@media (max-width: 1080px) { .timeline { margin-top: 4px; } .timeline li { grid-template-columns: 74px 1fr; gap: 10px; } }
