@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type Fact = { field: string; value: string; quote?: string };
+type TimelineStep = { day: number; statutory: boolean; basis: string; en: string; hi: string };
 type Authority = {
   id: string;
   title: { en: string; hi: string };
@@ -8,6 +9,7 @@ type Authority = {
   legalBasis: { act: string; actHi?: string; section: string; note: string; source: string }[];
   escalation: { en: string; hi: string };
   documents: { en: string[]; hi: string[] };
+  escalationPlan?: TimelineStep[];
 };
 type Letter = { subject: string; paragraphs: string[]; enclosures: string[]; signoff: string; date: string; addressee: string; applicant: string; lang: string };
 type Check = { id: string; label: string; pass: boolean; detail: string };
@@ -74,16 +76,42 @@ function Desk() {
     }
   }
 
+  // The draft runs as short steps from here, one model call per request, so a slow
+  // model response can never take the whole request past the platform limit.
   async function draft(aid = authorityId, f = facts, l = lang) {
     setStage("drafting"); setError("");
     const t0 = performance.now();
+    const post = async (route: string, body: any, tries = 2): Promise<any> => {
+      let lastErr: any;
+      for (let i = 0; i < tries; i++) {
+        try {
+          const res = await fetch(`/api/${route}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+          return data;
+        } catch (err) {
+          lastErr = err;
+          if (i + 1 < tries) await new Promise((r) => setTimeout(r, 700));
+        }
+      }
+      throw lastErr;
+    };
     try {
-      const res = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ authorityId: aid, facts: f, lang: l }) });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      setLetter(data.letter); setAudit(data.audit);
-      setFacts(Object.fromEntries(Object.entries(data.facts || f).filter(([k]) => !k.endsWith("__quote"))) as Record<string, string>);
-      setMeta({ ms: Math.round(performance.now() - t0), attempts: data.attempts || 1, model: data.model || "" });
+      const rawPlace = String(f.applicant_place || "");
+      const norm = await post("normalize", { facts: f, lang: l });
+      const normalized = norm.facts || f;
+      let feedback: string | null = null;
+      let last: any = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const once = await post("draft-once", { authorityId: aid, facts: normalized, lang: l, feedback, place: rawPlace });
+        const audit = await post("audit", { letter: once.letter, facts: normalized, authorityId: aid, lang: l });
+        last = { letter: once.letter, audit, model: once.model, attempts: attempt };
+        if (audit.passed) break;
+        feedback = (audit.failures || []).map((x: any) => `- ${x.label}: ${x.detail}`).join("\n");
+      }
+      setLetter(last.letter); setAudit(last.audit);
+      setFacts(Object.fromEntries(Object.entries(normalized).filter(([k]) => !k.endsWith("__quote"))) as Record<string, string>);
+      setMeta({ ms: Math.round(performance.now() - t0), attempts: last.attempts, model: last.model || "" });
       setStage("ready");
     } catch (err: any) {
       setError(err.message || "Draft failed."); setStage("ready");
@@ -233,7 +261,15 @@ function Desk() {
             {authority && (
               <>
                 <h3>Goes to</h3>
-                <p className="office">{authority.authority[lang]}</p>
+                <p className="office">{(letter as any).office ? ((letter as any).office[lang] || (letter as any).office.en) : authority.authority[lang]}</p>
+                {(letter as any).office ? (
+                  <p className="officeNote">
+                    matched from {(letter as any).office.matched} ·{" "}
+                    <a href={(letter as any).office.source} target="_blank" rel="noreferrer">source</a>
+                  </p>
+                ) : (
+                  <p className="officeNote">We do not have the exact office for this place yet, so the letter names the office by designation. Check the local office before sending.</p>
+                )}
                 <h3>Enclose</h3>
                 <ul className="docs">{(authority.documents[lang] || authority.documents.en).map((d) => <li key={d}>{d}</li>)}</ul>
               </>
@@ -266,6 +302,31 @@ function Desk() {
                 {facts.applicant_place && <div className="signplace">{facts.applicant_place}</div>}
               </div>
             </div>
+            {authority?.escalationPlan?.length ? (
+              <section className="timeline">
+                <h3>What happens next</h3>
+                <p className="timelineLead">
+                  Dates counted from the day this letter is filed, {formatDate(letter.date)}. Each step shows the provision it rests on, and whether it is a deadline in the law or our advice.
+                </p>
+                <ol>
+                  {authority.escalationPlan.map((s) => (
+                    <li key={s.day + s.basis}>
+                      <div className="tlwhen">
+                        <b>{s.day === 0 ? "Day 0" : `Day ${s.day}`}</b>
+                        <span>{addDaysLabel(letter.date, s.day)}</span>
+                      </div>
+                      <div className="tlwhat">
+                        <p>{lang === "hi" ? s.hi : s.en}</p>
+                        <small>
+                          {s.basis}
+                          <em className={s.statutory ? "law" : "advice"}>{s.statutory ? "deadline in the law" : "our advice"}</em>
+                        </small>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
             <div className="papertools">
               <button className="primary" onClick={() => window.print()}>Print / Save as PDF</button>
               <button className="ghost" onClick={() => navigator.clipboard?.writeText(letterText(letter))}>Copy text</button>
@@ -281,7 +342,7 @@ function Desk() {
               </div>
               <div>
                 <b>{audit?.passed ? "Every check passed" : `${audit?.failures.length} checks open`}</b>
-                <small>{meta?.attempts} draft{meta?.attempts === 1 ? "" : "s"} · {meta ? (meta.ms / 1000).toFixed(1) : "0"}s · {meta?.model}</small>
+                <small>{meta?.attempts} draft{meta?.attempts === 1 ? "" : "s"} · {meta ? (meta.ms / 1000).toFixed(1) : "0"}s · every check run in code</small>
               </div>
             </div>
             <ul className="checks">
@@ -317,6 +378,14 @@ function Desk() {
 
 function letterText(l: Letter) {
   return [l.addressee, "", `Subject: ${l.subject}`, "", ...l.paragraphs, "", l.enclosures.length ? "Enclosures: " + l.enclosures.join(", ") : "", l.signoff, l.applicant].filter(Boolean).join("\n");
+}
+
+function addDaysLabel(date: string, days: number) {
+  const m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const m2 = String(date || "").match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  const base = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : m2 ? new Date(Date.UTC(+m2[3], +m2[2] - 1, +m2[1])) : new Date();
+  base.setUTCDate(base.getUTCDate() + days);
+  return base.toISOString().slice(0, 10).split("-").reverse().join("/");
 }
 
 function formatDate(d: string) {
