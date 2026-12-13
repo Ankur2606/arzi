@@ -43,6 +43,29 @@
       "expected_amount",
       "meter_reading",
       "complaint_date"
+    ],
+    "escalationPlan": [
+      {
+        "day": 0,
+        "statutory": true,
+        "basis": "Electricity Act 2003, s.42(5)",
+        "en": "File the written complaint with the distribution company and keep the receipt or diary number.",
+        "hi": "वितरण कंपनी में लिखित शिकायत दर्ज करें और रसीद या डायरी संख्या अवश्य लें।"
+      },
+      {
+        "day": 30,
+        "statutory": false,
+        "basis": "Follow up, then the state CGRF",
+        "en": "If nothing has happened, follow up in writing and then take it to the Consumer Grievance Redressal Forum of your distribution company. The exact window is set by your state regulator, so check the CGRF rules for your state.",
+        "hi": "यदि कोई कार्रवाई न हुई हो तो लिखित पैरवी करें और फिर अपनी वितरण कंपनी के उपभोक्ता शिकायत निवारण फोरम में आवेदन दें। समय सीमा आपके राज्य नियामक तय करता है, इसलिए अपने राज्य के सीजीआरएफ नियम देखें।"
+      },
+      {
+        "day": 45,
+        "statutory": true,
+        "basis": "Electricity Act 2003, s.42(6)",
+        "en": "If the forum does not decide, you may make a representation to the Electricity Ombudsman appointed by the State Commission.",
+        "hi": "यदि फोरम निर्णय नहीं देता, तो राज्य आयोग द्वारा नियुक्त विद्युत लोकपाल के समक्ष प्रतिनिधित्व कर सकते हैं।"
+      }
     ]
   },
   {
@@ -88,6 +111,29 @@
       "police_station",
       "complaint_date",
       "loss_amount"
+    ],
+    "escalationPlan": [
+      {
+        "day": 0,
+        "statutory": true,
+        "basis": "BNSS 2023, s.173(1)",
+        "en": "Give the complaint in writing at the police station and ask for a copy with the station diary number.",
+        "hi": "थाने में लिखित शिकायत दें और थाना डायरी संख्या सहित प्रति मांगें।"
+      },
+      {
+        "day": 3,
+        "statutory": true,
+        "basis": "BNSS 2023, s.173(4)",
+        "en": "If the station refuses to record it, send the substance of the complaint in writing by post to the Superintendent of Police.",
+        "hi": "यदि थाना शिकायत दर्ज नहीं करता, तो शिकायत का सार लिखित रूप में डाक से पुलिस अधीक्षक को भेजें।"
+      },
+      {
+        "day": 15,
+        "statutory": true,
+        "basis": "BNSS 2023, s.175(3)",
+        "en": "If the Superintendent of Police does not act, apply to the Judicial Magistrate, who may direct an investigation.",
+        "hi": "यदि पुलिस अधीक्षक कार्रवाई नहीं करते, तो न्यायिक मजिस्ट्रेट के समक्ष आवेदन दें, जो जाँच का आदेश दे सकते हैं।"
+      }
     ]
   },
   {
@@ -134,6 +180,29 @@
       "amount_paid",
       "seller_name",
       "defect_description"
+    ],
+    "escalationPlan": [
+      {
+        "day": 0,
+        "statutory": false,
+        "basis": "Good practice before filing",
+        "en": "Send a written complaint to the seller and keep proof of sending.",
+        "hi": "विक्रेता को लिखित शिकायत भेजें और भेजने का प्रमाण रखें।"
+      },
+      {
+        "day": 15,
+        "statutory": true,
+        "basis": "Consumer Protection Act 2019, s.35",
+        "en": "If there is no reply, file a complaint before the District Consumer Disputes Redressal Commission, online through e-Daakhil.",
+        "hi": "उत्तर न मिलने पर जिला उपभोक्ता विवाद प्रतितोष आयोग में ई-दाखिल के माध्यम से ऑनलाइन शिकायत दर्ज करें।"
+      },
+      {
+        "day": 730,
+        "statutory": true,
+        "basis": "Consumer Protection Act 2019, s.69",
+        "en": "A consumer complaint must be filed within two years of the cause of action, so do not let it sit.",
+        "hi": "उपभोक्ता शिकायत कारण उत्पन्न होने के दो वर्ष के भीतर दर्ज करनी होती है, इसलिए देर न करें।"
+      }
     ]
   },
   {
@@ -177,6 +246,36 @@
       "period_from",
       "period_to",
       "applicant_address"
+    ],
+    "escalationPlan": [
+      {
+        "day": 0,
+        "statutory": true,
+        "basis": "RTI Act 2005, s.6",
+        "en": "File the application with the Public Information Officer with the ten rupee fee and keep the receipt.",
+        "hi": "लोक सूचना अधिकारी को दस रुपये शुल्क के साथ आवेदन दें और रसीद रखें।"
+      },
+      {
+        "day": 30,
+        "statutory": true,
+        "basis": "RTI Act 2005, s.7(1)",
+        "en": "The information is due within thirty days. If it does not come, file a first appeal.",
+        "hi": "जानकारी तीस दिन में मिलनी चाहिए। न मिलने पर प्रथम अपील दर्ज करें।"
+      },
+      {
+        "day": 30,
+        "statutory": true,
+        "basis": "RTI Act 2005, s.19(1)",
+        "en": "File the first appeal with the appellate authority in the same office, without any fee.",
+        "hi": "उसी कार्यालय के अपीलीय अधिकारी के पास बिना शुल्क प्रथम अपील दर्ज करें।"
+      },
+      {
+        "day": 60,
+        "statutory": true,
+        "basis": "RTI Act 2005, s.19(6)",
+        "en": "The first appeal should be decided within thirty days of filing it. If it is not, a second appeal lies to the Information Commission.",
+        "hi": "प्रथम अपील दाखिल होने के तीस दिन में निपटाई जानी चाहिए। न होने पर सूचना आयोग में द्वितीय अपील की जा सकती है।"
+      }
     ]
   },
   {
@@ -223,6 +322,22 @@
       "months_unpaid",
       "amount_due",
       "last_working_day"
+    ],
+    "escalationPlan": [
+      {
+        "day": 0,
+        "statutory": false,
+        "basis": "Good practice before filing",
+        "en": "Send a written demand to the employer, by email and by registered post, and keep both proofs.",
+        "hi": "नियोक्ता को ईमेल और रजिस्टर्ड डाक से लिखित मांग भेजें और दोनों के प्रमाण रखें।"
+      },
+      {
+        "day": 15,
+        "statutory": true,
+        "basis": "Payment of Wages Act 1936, s.15",
+        "en": "If nothing is paid, file a claim before the authority appointed under the Payment of Wages Act, through the district Labour Commissioner's office.",
+        "hi": "भुगतान न होने पर जिला श्रम आयुक्त कार्यालय के माध्यम से वेतन भुगतान अधिनियम के अंतर्गत गठित प्राधिकारी के समक्ष दावा दायर करें।"
+      }
     ]
   },
   {
@@ -269,6 +384,29 @@
       "amount",
       "utr_number",
       "complaint_date"
+    ],
+    "escalationPlan": [
+      {
+        "day": 0,
+        "statutory": true,
+        "basis": "RBI circular DBR.No.Leg.BC.78/09.07.005/2017-18",
+        "en": "Report the transaction to your bank at once, in writing, and keep the complaint reference number.",
+        "hi": "लेनदेन की सूचना तुरंत लिखित रूप में बैंक को दें और शिकायत संख्या रखें।"
+      },
+      {
+        "day": 3,
+        "statutory": true,
+        "basis": "RBI circular, zero liability window",
+        "en": "Reporting within three working days keeps your liability at zero under the RBI circular. After that it can rise.",
+        "hi": "आरबीआई परिपत्र के अनुसार तीन कार्य दिवस में सूचना देने पर आपकी देयता शून्य रहती है। उसके बाद बढ़ सकती है।"
+      },
+      {
+        "day": 30,
+        "statutory": true,
+        "basis": "RBI Integrated Ombudsman Scheme 2021",
+        "en": "If the bank has not resolved it in thirty days, complain to the RBI Ombudsman at cms.rbi.org.in.",
+        "hi": "तीस दिन में समाधान न होने पर cms.rbi.org.in पर आरबीआई लोकपाल के पास शिकायत करें।"
+      }
     ]
   }
 ]
