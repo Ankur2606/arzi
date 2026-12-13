@@ -2,6 +2,7 @@ import { generateJSON, generate } from "./llm.mjs";
 import { AUTHORITIES, authorityById, requiredFacts, kbDigest } from "./kb.mjs";
 import { label, FIELD_HINTS } from "./fields.mjs";
 import { verifyLetter } from "./verify.mjs";
+import { resolveOffice } from "./place.mjs";
 
 const CLASSIFY_SCHEMA = {
   type: "object",
@@ -114,7 +115,8 @@ Rules:
 - Do not add information. Do not drop information.
 
 ${entries.map(([k, v]) => `- ${k}: ${v}`).join("\n")}`;
-  const { data } = await generateJSON({ prompt, system: SYSTEM, schema, temperature: 0 });
+  // a mechanical rewrite, so the small fast model does it
+  const { data } = await generateJSON({ prompt, system: SYSTEM, schema, temperature: 0, model: process.env.FAST_MODEL || "gemini-2.5-flash-lite" });
   const out = { ...facts };
   for (const [k, v] of Object.entries(data.values || {})) {
     const cleaned = String(v || "").trim();
@@ -140,7 +142,7 @@ export function questionFor(field, lang) {
   return lang === "hi" ? `कृपया बताइए: ${l}?` : `Please tell me: ${l}?`;
 }
 
-export async function draftLetter({ authorityId, facts, lang = "hi", feedback = null }) {
+export async function draftLetter({ authorityId, facts, lang = "hi", feedback = null, office = null }) {
   const authority = authorityById(authorityId);
   if (!authority) throw new Error("Unknown grievance type: " + authorityId);
   const factSheet = Object.entries(facts)
@@ -149,11 +151,12 @@ export async function draftLetter({ authorityId, facts, lang = "hi", feedback = 
     .join("\n");
 
   const langName = lang === "hi" ? "Hindi (Devanagari script)" : "English";
+  const addressee = (office && (office[lang] || office.en)) || authority.authority[lang] || authority.authority.en;
   const prompt = `Draft a formal application letter.
 
 LANGUAGE: ${langName}
 APPLICANT: ${facts.applicant_name || ""}, ${facts.applicant_place || ""}
-ADDRESSEE: ${authority.authority[lang] || authority.authority.en}
+ADDRESSEE: ${addressee}
 
 KNOWLEDGE BASE
 ${kbDigest(authority, lang)}
@@ -171,7 +174,7 @@ Every word of the letter must be in the requested language. Only names, numbers 
   const { data, model } = await generateJSON({ prompt, system: SYSTEM, schema: LETTER_SCHEMA, temperature: 0.25 });
   const drop = /^(सेवा में|सेवा,\s*$|To,|To the)/i;
   const letter = {
-    subject: String(data.subject || "").trim(),
+    subject: String(data.subject || "").trim().replace(/^(विषय|Subject)\s*[:\-–]\s*/i, ""),
     paragraphs: (data.paragraphs || [])
       .map((p) => String(p).trim())
       .filter((p) => p && !drop.test(p))
@@ -180,7 +183,8 @@ Every word of the letter must be in the requested language. Only names, numbers 
     enclosures: (data.enclosures || []).map((p) => String(p).trim()).filter(Boolean),
     signoff: String(data.signoff || (lang === "hi" ? "भवदीय," : "Yours faithfully,")).trim(),
     date: facts.complaint_date || todayISO(),
-    addressee: authority.authority[lang] || authority.authority.en,
+    addressee,
+    office: office || null,
     applicant: [facts.applicant_name, facts.applicant_place].filter(Boolean).join(", "),
     lang,
     authorityId,
@@ -192,8 +196,10 @@ export async function draftVerified({ authorityId, facts, lang = "hi", maxAttemp
   let feedback = null;
   let last = null;
   const normalized = await normalizeFacts({ facts, lang });
+  // resolve before normalisation: the place is usually written in Latin in the citizen's own words
+  const office = resolveOffice({ authorityId, place: facts.applicant_place || normalized.applicant_place || "" });
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const { letter, model } = await draftLetter({ authorityId, facts: normalized, lang, feedback });
+    const { letter, model } = await draftLetter({ authorityId, facts: normalized, lang, feedback, office });
     const audit = verifyLetter({ letter, facts: normalized, authorityId, lang });
     last = { letter, audit, model, attempts: attempt, facts: normalized };
     if (audit.passed) return last;
