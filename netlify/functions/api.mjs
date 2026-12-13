@@ -1,5 +1,6 @@
 import { AUTHORITIES } from "../../core/kb.mjs";
-import { classifyAndExtract, draftVerified, missingFacts, questionFor } from "../../core/pipeline.mjs";
+import { classifyAndExtract, draftVerified, missingFacts, questionFor, normalizeFacts, draftLetter } from "../../core/pipeline.mjs";
+import { resolveOffice } from "../../core/place.mjs";
 import { verifyLetter } from "../../core/verify.mjs";
 
 const json = (body, status = 200) =>
@@ -24,6 +25,7 @@ export default async (req) => {
           escalation: a.escalation,
           documents: a.documents,
           facts: a.facts,
+          escalationPlan: a.escalationPlan || [],
         })),
       });
     }
@@ -40,6 +42,20 @@ export default async (req) => {
       const { authorityId, facts, lang } = await req.json();
       const result = await draftVerified({ authorityId, facts: facts || {}, lang: lang || "hi" });
       return json(result);
+    }
+
+    // One model call per request, so no single step can run past the platform's limit.
+    if (req.method === "POST" && route === "normalize") {
+      const { facts, lang } = await req.json();
+      const normalized = await normalizeFacts({ facts: facts || {}, lang: lang || "hi" });
+      return json({ facts: normalized });
+    }
+
+    if (req.method === "POST" && route === "draft-once") {
+      const { authorityId, facts, lang, feedback, place } = await req.json();
+      const office = resolveOffice({ authorityId, place: place || (facts || {}).applicant_place || "" });
+      const { letter, model } = await draftLetter({ authorityId, facts: facts || {}, lang: lang || "hi", feedback: feedback || null, office });
+      return json({ letter, model });
     }
 
     if (req.method === "POST" && route === "audit") {
