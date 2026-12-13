@@ -345,7 +345,7 @@ function Desk() {
               <a className="ghost" href="/demo.mp4" target="_blank" rel="noreferrer">Demo video</a>
             </div>
             <div className="credits">
-              Photographs are CC0, from StockSnap through the Openverse index. Credits are in IMAGE-CREDITS.md in the repo.
+              Photographs are CC0, from StockSnap through the Openverse index. Full credits are in the repo.
               Built by Bhavya Pratap Singh Tomar for HackOdisha 6.0.
             </div>
           </footer>
@@ -567,7 +567,7 @@ function Evals() {
         <div className="evalmeta">
           <div><b>{data.cases}</b><span>cases</span></div>
           <div><b>{data.authorities}</b><span>grievance types</span></div>
-          <div><b>{data.latency}s</b><span>median draft</span></div>
+          {Number(data.latency) > 0 && <div><b>{data.latency}s</b><span>median draft</span></div>}
           <div><b>{data.attempts}</b><span>median drafts per letter</span></div>
         </div>
       </main>
