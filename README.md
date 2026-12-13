@@ -22,13 +22,16 @@ Arzi is built around that second problem. The letter is not generated and hoped 
 2. **Arzi identifies the grievance type** out of a fixed taxonomy and pulls out facts — with the exact quote from your own words that supports each one. A value with no supporting quote is dropped, never kept.
 3. **It asks only what is missing**, one question at a time, and a skipped question is never guessed at. The letter simply leaves that fact out.
 4. **It drafts** in your language and script, using a knowledge base entry for that grievance type: addressee, legal provision, enclosures, and the escalation path if the office ignores you.
-5. **It checks its own draft** against 13 checks in code (structure, citation, language/script, word count, placeholders, invented numbers, facts used) and redrafts with the failures as feedback, up to 3 attempts.
+5. **It checks its own draft** against 14 checks in code (structure, citation, language/script, word count, placeholders, invented numbers, facts used) and redrafts with the failures as feedback, up to 3 attempts.
 6. **You print it.** A4 print stylesheet; "Print / Save as PDF" uses the browser's own renderer, so Devanagari shaping is correct.
 
 ## What is real and what is not
 
 Real, working, end to end:
 
+- Real authority lookup: for an electricity grievance the letter is addressed to the actual distribution company for the district named, across Uttar Pradesh, Maharashtra, Bihar, West Bengal and Madhya Pradesh, each mapping sourced from the company or the regulator. An unknown place falls back to the office by designation and the app says so.
+- An escalation timeline with real dates from the filing day, each step carrying the provision behind it and a label saying whether it is a deadline in the law or advice (RTI 30 day reply, the three working day zero liability window for a bank fraud, the two year consumer limitation, the magistrate route for a refused police complaint).
+- An offline test suite (`npm test`, 29 tests) that runs without the network: the verifier, the parser's failure modes, the knowledge base, the API contract, the district lookup and the date arithmetic.
 - Six grievance types with verified legal citations: electricity bill dispute (Electricity Act 2003 s.42(5), Ombudsman s.42(6)), police refusing to record a complaint (BNSS 2023 s.173(4), Magistrate s.175(3)), consumer complaint (Consumer Protection Act 2019 s.34–35), RTI (RTI Act 2005 s.6, first appeal s.19(1)), unpaid wages (Payment of Wages Act 1936 s.15), unauthorised bank/UPI debit (RBI circular DBR.No.Leg.BC.78/09.07.005/2017-18; RBI Ombudsman after 30 days). Each entry in `data/authorities.json` carries its source URL and the app links to it.
 - The fact extraction with per-fact quotes, the missing-fact interview, script normalisation, the draft → verify → redraft loop, and the print output.
 - The eval harness in `evals/` that runs the same cases through a plain single prompt and through the pipeline, and publishes the comparison at `/#/evals`.
@@ -61,7 +64,7 @@ Grievance-type classification: 18/18. Median draft: see `/#/evals` for the curre
 ## How it is built
 
 - `core/pipeline.mjs` — classify → extract (with quotes) → normalise to the letter's script (digits may not change) → draft → verify → redraft.
-- `core/verify.mjs` — the 13 checks, including a digit-level check that every number in the letter exists in the fact sheet.
+- `core/verify.mjs` — the 14 checks, including a digit-level check that every number in the letter exists in the fact sheet.
 - `core/kb.mjs` + `data/authorities.json` — the knowledge base, one entry per grievance type, each with its legal source.
 - `netlify/functions/api.mjs` — one serverless function, four routes.
 - `src/App.tsx` + `src/styles.css` — the desk: what you said, the facts with their quotes, the letter, the proof.
