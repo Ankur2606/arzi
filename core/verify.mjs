@@ -16,6 +16,7 @@ export function verifyLetter({ letter, facts, authorityId, lang }) {
   const add = (id, labelText, pass, detail = "") => checks.push({ id, label: labelText, pass, detail });
 
   add("subject", "Has a subject line", !!letter.subject && letter.subject.length > 8, letter.subject ? "" : "empty subject");
+  add("subject-prefix", "Subject line is not double prefixed", !/^(विषय|Subject)\s*[:\-]/i.test(letter.subject || ""), letter.subject || "");
   add("addressee", "Names the office it goes to", !!letter.addressee && letter.addressee.length > 5);
   add("date", "Carries a date", /\d{1,4}/.test(String(letter.date || "")));
   add("body", "Body has 2 to 4 paragraphs", (letter.paragraphs || []).length >= 2 && (letter.paragraphs || []).length <= 4, `got ${(letter.paragraphs || []).length}`);
